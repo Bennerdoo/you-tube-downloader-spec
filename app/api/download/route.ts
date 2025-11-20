@@ -1,4 +1,92 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from "next/server";
+import ytdl from "ytdl-core";
+import path from "path";
+import fs from "fs";
+import { spawn } from "child_process";
+import { Readable, Writable } from "stream";
+
+export async function POST(req: Request) {
+  try {
+    const { url } = await req.json();
+
+    if (!url) {
+      return NextResponse.json(
+        { error: "Missing URL" },
+        { status: 400 }
+      );
+    }
+
+    // Cross-platform temporary download directory
+    const downloadDir = path.join(process.cwd(), "tmp", "video-downloads");
+
+    if (!fs.existsSync(downloadDir)) {
+      fs.mkdirSync(downloadDir, { recursive: true });
+    }
+
+    // Get YouTube metadata
+    const videoInfo = await ytdl.getInfo(url);
+    const safeTitle = videoInfo.videoDetails.title.replace(/[^a-z0-9]/gi, "_");
+    const outputFile = path.join(downloadDir, `${safeTitle}.mp4`);
+
+    // 🔥 Spawn FFmpeg for merging video + audio
+    const ffmpegProcess = spawn(
+      "ffmpeg",
+      [
+        "-i", "pipe:3",       // video stream
+        "-i", "pipe:4",       // audio stream
+        "-f", "mp4",
+        "-map", "0:v",
+        "-map", "1:a",
+        "-c:v", "copy",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-y",
+        outputFile
+      ],
+      {
+        stdio: ["pipe", "pipe", "pipe", "pipe", "pipe"]
+      }
+    );
+
+    const videoStream = ytdl(url, { quality: "highestvideo" });
+    const audioStream = ytdl(url, { quality: "highestaudio" });
+
+    // Explicit typed streams
+    const ffmpegInputVideo = ffmpegProcess.stdio[3] as Writable;
+    const ffmpegInputAudio = ffmpegProcess.stdio[4] as Writable;
+
+    // Pipe YouTube → FFmpeg
+    videoStream.pipe(ffmpegInputVideo);
+    audioStream.pipe(ffmpegInputAudio);
+
+    // Wait for completion
+    return await new Promise((resolve) => {
+      ffmpegProcess.on("close", (code) => {
+        if (code === 0) {
+          resolve(
+            NextResponse.json({
+              success: true,
+              file: `/tmp/video-downloads/${safeTitle}.mp4`,
+            })
+          );
+        } else {
+          resolve(
+            NextResponse.json(
+              { error: "FFmpeg failed to process the video." },
+              { status: 500 }
+            )
+          );
+        }
+      });
+    });
+
+  } catch (error: any) {
+    console.error("Download API error:", error);
+    return NextResponse.json({ error: "Download failed." }, { status: 500 });
+  }
+}
+
+/*import { NextRequest, NextResponse } from 'next/server'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { videoProcessor } from '@/lib/video-processor'
@@ -60,7 +148,7 @@ export async function POST(request: NextRequest) {
       headers: {
         'Content-Type': mimeType,
         'Content-Disposition': `attachment; filename="${videoId}.${extension}"`,
-        'Content-Length': fileBuffer.length.toString(),
+        'Content-Length': /*fileBuffer.length.toString(),
       },
     })
   } catch (error) {
@@ -84,4 +172,4 @@ export async function OPTIONS(request: NextRequest) {
       'Allow': 'POST, OPTIONS',
     },
   })
-}
+} */

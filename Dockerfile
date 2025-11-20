@@ -1,4 +1,4 @@
-FROM node:18-alpine AS builder
+FROM node:16-alpine AS builder
 
 WORKDIR /app
 
@@ -9,7 +9,7 @@ RUN apk add --no-cache \
   curl
 
 # Install yt-dlp
-RUN pip3 install yt-dlp
+#RUN pip install yt-dlp
 
 # Copy package files
 COPY package*.json ./
@@ -22,7 +22,7 @@ RUN npm ci
 COPY . .
 
 # Build Next.js app
-RUN npm run build
+#RUN npm run build
 
 # Production image
 FROM node:18-alpine
@@ -30,13 +30,24 @@ FROM node:18-alpine
 WORKDIR /app
 
 # Install runtime dependencies
+#RUN apk add --no-cache \
+ # python3 \
+ # ffmpeg \
+ # curl
+ # Install dependencies
 RUN apk add --no-cache \
-  python3 \
-  ffmpeg \
-  curl
+    python3 \
+    py3-pip \
+    ffmpeg \
+    curl
 
 # Install yt-dlp
 RUN pip3 install yt-dlp
+
+
+  # Install pip, then yt-dlp
+RUN apk add --no-cache py3-pip && pip3 install yt-dlp
+
 
 # Copy built app from builder
 COPY --from=builder /app/.next ./.next

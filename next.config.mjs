@@ -31,12 +31,12 @@ const nextConfig = {
     ]
   },
 
-  api: {
+ /* api: {
     bodyParser: {
       sizeLimit: '10mb',
     },
     responseLimit: false,
-  },
+  },*/
 
   images: {
     remotePatterns: [

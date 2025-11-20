@@ -1,5 +1,5 @@
 {
-  "name": "my-v0-project",
+  "name": "my-v0-app",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -63,12 +63,12 @@
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
     "util": "latest",
-    "vaul": "^0.9.9",
+    "ytdl-core": "^4.11.5",
     "zod": "3.25.76"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.9",
-    "@types/node": "^22",
+    "@types/node": "^22.19.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8.5",

@@ -1,4 +1,36 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from "next/server";
+import ytdl from "ytdl-core";
+
+export async function POST(req: Request) {
+  try {
+    const { url } = await req.json();
+
+    if (!ytdl.validateURL(url)) {
+      return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
+    }
+
+    const info = await ytdl.getInfo(url);
+
+    return NextResponse.json({
+      title: info.videoDetails.title,
+      thumbnail: info.videoDetails.thumbnails?.[0]?.url ?? "",
+      formats: info.formats.map(f => ({
+        itag: f.itag,
+        quality: f.qualityLabel,
+        mimeType: f.mimeType,
+        hasAudio: f.hasAudio,
+        hasVideo: f.hasVideo
+      })),
+    });
+
+  } catch (error: any) {
+    console.error("Extract API error:", error);
+    return NextResponse.json({ error: "Failed to extract video." }, { status: 500 });
+  }
+}
+
+
+/*import { NextRequest, NextResponse } from 'next/server'
 import { metadataExtractor } from '@/lib/metadata-extractor'
 import { validateYouTubeURL, extractVideoId } from '@/lib/validators'
 
@@ -46,4 +78,5 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+} 
+  */
