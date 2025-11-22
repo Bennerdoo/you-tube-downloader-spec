@@ -1,0 +1,19 @@
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    volumes:
+      - /tmp/download-sessions:/tmp/download-sessions
+      - /tmp/video-downloads:/tmp/video-downloads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 5s
