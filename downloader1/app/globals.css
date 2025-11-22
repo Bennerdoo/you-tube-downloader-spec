@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+
+  /* Primary - Vibrant Blue */
+  --color-primary: #3B82F6;
+  --color-primary-foreground: #FFFFFF;
+
+  /* Secondary - Light Gray */
+  --color-secondary: #F1F5F9;
+
+  /* Destructive - Red */
+  --color-destructive: #EF4444;
+  --color-destructive-foreground: #FFFFFF;
+
+  /* Light Mode Palette */
+  --color-background: #FFFFFF;
+  --color-foreground: #0F172A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0F172A;
+  --color-muted-foreground: #64748B;
+  --color-border: #E2E8F0;
+  --color-input: #E2E8F0;
+  --color-ring: #3B82F6;
+  --color-accent: #F1F5F9;
+  --color-accent-foreground: #0F172A;
+
+  /* Dark Mode Palette */
+  --color-dark-background: #0F172A;
+  --color-dark-foreground: #F8FAFC;
+  --color-dark-card: #1E293B;
+  --color-dark-card-foreground: #F8FAFC;
+  --color-dark-muted-foreground: #94A3B8;
+  --color-dark-border: #334155;
+  --color-dark-input: #334155;
+  --color-dark-ring: #3B82F6;
+  --color-dark-accent: #1E293B;
+  --color-dark-accent-foreground: #F8FAFC;
+
+  --radius: 0.375rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html.dark * {
+    @apply border-dark-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  html.dark body {
+    @apply bg-dark-background text-dark-foreground;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Remove input autofill background */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--color-background) inset !important;
+    -webkit-text-fill-color: var(--color-foreground) !important;
+  }
+
+  html.dark input:-webkit-autofill,
+  html.dark input:-webkit-autofill:hover,
+  html.dark input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--color-dark-background) inset !important;
+    -webkit-text-fill-color: var(--color-dark-foreground) !important;
+  }
+}
+
+@layer components {
+  .prose-headings {
+    @apply font-bold text-foreground;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent;
+  }
+}
+
+/* Smooth transitions */
+* {
+  @apply transition-colors duration-200;
+}
+
+button,
+a {
+  @apply transition-all duration-200;
+}
